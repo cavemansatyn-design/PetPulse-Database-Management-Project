@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}PetPulse - Home{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Welcome to Pet<span>Pulse</span></h1>
+    <p style="color:#64748b;margin-bottom:1.5rem;">Your pet care dashboard</p>
+
+    {% if role == 'owner' %}
+    <p style="margin-bottom:1rem;font-weight:500;">Follow this flow:</p>
+    <ol style="margin-left:1.25rem;margin-bottom:1.5rem;color:#475569;">
+        <li style="margin-bottom:0.5rem;">Add your pets first</li>
+        <li style="margin-bottom:0.5rem;">Find a vet to browse available veterinarians</li>
+        <li style="margin-bottom:0.5rem;">Book an appointment for your pet</li>
+        <li style="margin-bottom:0.5rem;">View your appointments and pet records</li>
+    </ol>
+    <ul class="nav" style="list-style:none;padding:0;">
+        <li style="margin-bottom:0.5rem;"><a href="/add-pet" class="btn" style="display:block;text-align:center;">Add Pet</a></li>
+        <li style="margin-bottom:0.5rem;"><a href="/vets" class="btn btn-secondary" style="display:block;text-align:center;">Find a Vet</a></li>
+        <li style="margin-bottom:0.5rem;"><a href="/book" class="btn btn-secondary" style="display:block;text-align:center;">Book Appointment</a></li>
+        <li style="margin-bottom:0.5rem;"><a href="/appointments" class="btn btn-secondary" style="display:block;text-align:center;">My Appointments</a></li>
+        <li style="margin-bottom:0.5rem;"><a href="/pets" class="btn btn-secondary" style="display:block;text-align:center;">My Pets</a></li>
+        <li style="margin-bottom:0.5rem;"><a href="/queries" class="btn btn-secondary" style="display:block;text-align:center;">Reports</a></li>
+        <li><a href="/transaction-demo" class="btn btn-secondary" style="display:block;text-align:center;">Transaction Demo (Task 6)</a></li>
+    </ul>
+    {% else %}
+    <p style="margin-bottom:1rem;font-weight:500;">Veterinarian dashboard</p>
+    <ul class="nav" style="list-style:none;padding:0;">
+        <li style="margin-bottom:0.5rem;"><a href="/vets" class="btn" style="display:block;text-align:center;">My Schedule</a></li>
+        <li style="margin-bottom:0.5rem;"><a href="/pets" class="btn btn-secondary" style="display:block;text-align:center;">Patient Records</a></li>
+        <li style="margin-bottom:0.5rem;"><a href="/queries" class="btn btn-secondary" style="display:block;text-align:center;">Reports</a></li>
+        <li><a href="/transaction-demo" class="btn btn-secondary" style="display:block;text-align:center;">Transaction Demo (Task 6)</a></li>
+    </ul>
+    {% endif %}
+</div>
+{% endblock %}

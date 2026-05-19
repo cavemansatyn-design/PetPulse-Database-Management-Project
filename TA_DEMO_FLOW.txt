@@ -1,0 +1,98 @@
+================================================================================
+                    PetPulse — DBMS Task 5 — TA Demo Flow
+================================================================================
+
+BEFORE DEMO:
+  1. Run: python migrate_add_password.py  (if existing DB without passwords)
+  2. Run: python seed_data.py              (populate/refresh demo data)
+  3. Run: python setup_triggers.py
+  4. Run: python app.py
+  5. Open: http://127.0.0.1:5000
+
+--------------------------------------------------------------------------------
+LOGIN CREDENTIALS (pre-loaded in DB)
+--------------------------------------------------------------------------------
+  Pet Owner:    Owner ID 1   |  Password: demo123  |  (Rahul Sharma)
+  Pet Owner:    Owner ID 2   |  Password: demo123  |  (Anita Verma)
+  Veterinarian: License 101  |  Password: demo123  |  (Dr. Mehta)
+  Veterinarian: License 102  |  Password: demo123  |  (Dr. Singh)
+
+--------------------------------------------------------------------------------
+STEP-BY-STEP FLOW (Logical — like a real pet clinic)
+--------------------------------------------------------------------------------
+
+STEP 1: REGISTER (optional — show new user flow)
+  - Login page → Register
+  - Pet Owner tab: Name, Contact (unique), Address, Password → Register
+  - Note the new Owner ID → use with password to login
+
+STEP 2: LOGIN AS PET OWNER
+  - Owner ID: 1  |  Password: demo123
+  - Dashboard: Add Pet | Book Appointment | My Appointments | My Pets | Find a Vet | Reports
+
+STEP 3: ADD PET (owner must register pets first — logical flow)
+  - Click "Add Pet"
+  - Name: Rex, Breed: German Shepherd, DOB, Weight, Allergies
+  - Submit → Pet added to owner's account
+
+STEP 4: FIND A VET (browse before booking)
+  - Click "Find a Vet" → See all vets with specialization and appointment count
+  - Owner picks a vet based on specialization
+
+STEP 5: BOOK APPOINTMENT
+  - Click "Book Appointment"
+  - Select Pet (dropdown of owner's pets)
+  - Select Veterinarian (dropdown: name + specialization)
+  - Pick date/time, Category (Regular/Emergency/Surgery)
+  - Submit → Success
+
+STEP 6: MY APPOINTMENTS (owner sees their bookings)
+  - Click "My Appointments"
+  - See list: Date, Pet, Vet, Type, Status
+
+STEP 7: TRIGGER 1 — Duplicate vet timeslot
+  - Book another appointment: same vet, same date/time
+  - Error: "Vet already has an appointment at this time slot"
+  - Explain: Trigger prevents double-booking
+
+STEP 8: LOGOUT → LOGIN AS VETERINARIAN
+  - License No: 101  |  Password: demo123
+  - Dashboard: My Schedule | Patient Records | Reports
+
+STEP 9: VET — MY SCHEDULE
+  - Click "My Schedule" → See only this vet's appointments
+  - Date, Pet, Category, Status
+
+STEP 10: VET — PATIENT RECORDS
+  - Click "Patient Records" → All pets (for clinical reference)
+
+STEP 11: TRIGGER 2 — Auto-complete past appointment
+  - In MySQL Workbench or CLI:
+    UPDATE appointment SET status='Scheduled' WHERE appt_id=303;
+    UPDATE appointment SET time_slot='2020-01-01 10:00:00' WHERE appt_id=303;
+  - Check: SELECT status FROM appointment WHERE appt_id=303;
+  - Result: status = 'Completed' (trigger fired)
+
+STEP 12: REPORTS (role-specific queries)
+  - Owner: Pets with weight > 20, Vet specializations, Vaccination due dates
+  - Vet: All pet names, Specializations, Vaccinations, Pets with appointments
+
+--------------------------------------------------------------------------------
+TEST CASES FOR TA
+--------------------------------------------------------------------------------
+  1. Owner login → Dashboard with Add Pet, Book, etc.
+  2. Add Pet → Pet linked to owner
+  3. Book appointment → Success
+  4. Same vet + same time → Trigger error
+  5. My Appointments → Owner sees only their appointments
+  6. Vet login → My Schedule shows only vet's appointments
+  7. Find a Vet → Owner browses vets before booking
+  8. Vet dropdown in book form → Name + specialization (user-friendly)
+  9. Update past appointment time → Status auto → Completed
+ 10. Reports → Different queries for owner vs vet
+
+--------------------------------------------------------------------------------
+LOGICAL FLOW SUMMARY
+--------------------------------------------------------------------------------
+  Owner: Register → Add Pet → Find Vet → Book → My Appointments
+  Vet:   Login → My Schedule → Patient Records → Reports

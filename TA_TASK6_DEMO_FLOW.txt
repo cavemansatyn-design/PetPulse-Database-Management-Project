@@ -1,0 +1,36 @@
+================================================================================
+  PetPulse — Task 6 (Transactions & Conflicts) — Automated demo (no typing)
+================================================================================
+
+SETUP
+-----
+  1. python app.py
+  2. Browser: http://127.0.0.1:5000 — log in (e.g. Owner ID 1 / demo123).
+  3. Home → click "Transaction Demo (Task 6)" OR open /transaction-demo
+  4. Database needs at least one pet; triggers: python setup_triggers.py
+
+FIXED VALUES (app uses these automatically)
+-------------------------------------------
+  Transaction row: appt_id 9999, vet license 101, future time 2040-06-15 14:00:00,
+                   category Regular, first pet_id in table.
+  Conflict test:  appt 8888 then 8889, same vet + time 2040-08-01 10:00:00.
+
+SCREEN: /transaction-demo
+-------------------------
+  • Section 1: four buttons only.
+  • Table "Appointments (last 10)" updates after every click — point TA here.
+  • Section 2: one button "Attempt Double Booking".
+
+FLOW (say while clicking)
+-------------------------
+  1. Start Transaction Insert → message "Transaction started" → table may not show 9999
+     on new connection logic; the preview table refreshes after commit/rollback.
+  2. Check Data → "no row" if insert still uncommitted (isolation).
+  3. Commit → "Committed" → table shows 9999, OR Rollback → "Rolled back".
+  4. Attempt Double Booking → "Error: double booking prevented" if trigger works.
+
+LOGOUT
+------
+  Home → Logout when done.
+
+================================================================================

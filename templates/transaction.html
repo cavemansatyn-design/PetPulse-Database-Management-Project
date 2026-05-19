@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Transaction Demo - PetPulse{% endblock %}
+{% block container_class %}container-wide{% endblock %}
+{% block extra_css %}
+tr.row-highlight td { font-weight: 700; background: var(--primary-light, #e0f2fe); }
+tr.row-pending td { font-style: italic; }
+{% endblock %}
+{% block content %}
+<h1 style="font-family:'Playfair Display',serif;color:var(--primary-dark);margin-bottom:0.5rem;">Transaction Demo</h1>
+<a href="/" class="back-link">← Home</a>
+
+<p style="color:#64748b;font-size:0.9rem;margin:0.75rem 0;">
+  New rows use <code>appt_id = MAX(appt_id) + 1</code>. Time slots are generated as a safe future time. Vet license <strong>{{ demo_license }}</strong>.
+  The italic row is the pending insert (other connections would not see it until COMMIT).
+</p>
+
+{% if working_appt_id %}
+<p class="msg success" style="margin-bottom:0.75rem;"><strong>Current working appt_id = {{ working_appt_id }}</strong></p>
+{% endif %}
+
+<div class="card" style="margin-bottom:1rem;">
+    <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Transaction flow</h2>
+    <form method="post" action="/transaction-demo" style="display:inline;margin-right:0.5rem;">
+        <input type="hidden" name="demo_action" value="start">
+        <button type="submit" class="btn">Start Transaction Insert</button>
+    </form>
+    <form method="post" action="/transaction-demo" style="display:inline;margin-right:0.5rem;">
+        <input type="hidden" name="demo_action" value="commit">
+        <button type="submit" class="btn btn-secondary">Commit</button>
+    </form>
+    <form method="post" action="/transaction-demo" style="display:inline;margin-right:0.5rem;">
+        <input type="hidden" name="demo_action" value="rollback">
+        <button type="submit" class="btn btn-secondary">Rollback</button>
+    </form>
+    <form method="post" action="/transaction-demo" style="display:inline;">
+        <input type="hidden" name="demo_action" value="check">
+        <button type="submit" class="btn btn-secondary">Check Data</button>
+    </form>
+</div>
+
+{% if message %}
+<p class="msg {% if message.startswith('Error') %}error{% else %}success{% endif %}">{{ message }}</p>
+{% endif %}
+
+{% if check_rows is not none %}
+<div class="card" style="margin-top:1rem;">
+    <h3 style="font-size:1rem;margin-bottom:0.5rem;">Check (new connection)</h3>
+    {% if check_rows|length > 0 %}
+    <table>
+        <thead><tr>{% for key in check_rows[0].keys() %}<th>{{ key }}</th>{% endfor %}</tr></thead>
+        <tbody>
+            {% for row in check_rows %}
+            <tr>{% for key in check_rows[0].keys() %}<td>{{ row[key] }}</td>{% endfor %}</tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p><em>0 rows</em></p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="card" style="margin-top:1.5rem;">
+    <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Conflict demo</h2>
+    <p style="font-size:0.9rem;color:#64748b;margin-bottom:0.75rem;">
+      Flow: partial success (first row) → second insert fails → rollback → neither new <code>appt_id</code> remains. Messages list each step; use “Database state” to confirm those ids are gone.
+    </p>
+    <form method="post" action="/transaction-demo">
+        <input type="hidden" name="demo_action" value="conflict">
+        <button type="submit" class="btn">Attempt Double Booking</button>
+    </form>
+    {% if conflict_lines %}
+    <div style="margin-top:1rem;">
+        {% for line in conflict_lines %}
+        <p class="msg {% if 'unexpectedly' in line or ('failed' in line and 'Step 2' in line) or ('failed' in line and 'Step 1' in line) or (line.startswith('Error:')) %}error{% else %}success{% endif %}" style="margin-bottom:0.5rem;">{{ line }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<h2 style="font-size:1.1rem;margin:1.5rem 0 0.75rem;">Database state</h2>
+<p style="font-size:0.85rem;color:#64748b;margin-bottom:0.5rem;">Last 10 appointments (newest first). Bold = focus.</p>
+
+<div class="card">
+    {% if after_rows and after_rows|length > 0 %}
+    <table>
+        <thead><tr><th>appt_id</th><th>pet_id</th><th>license_no</th><th>time_slot</th><th>status</th></tr></thead>
+        <tbody>
+            {% for r in after_rows %}
+            <tr class="{% if highlight_appt_id and r.appt_id == highlight_appt_id %}row-highlight{% endif %} {% if r.status == 'Uncommitted' %}row-pending{% endif %}">
+                <td>{{ r.appt_id }}</td><td>{{ r.pet_id }}</td><td>{{ r.license_no }}</td><td>{{ r.time_slot }}</td><td>{{ r.status }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No appointments.</p>
+    {% endif %}
+</div>
+{% endblock %}

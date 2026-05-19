@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PetPulse{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-dark: #0f766e;
+            --primary-light: #ccfbf1;
+            --accent: #f59e0b;
+            --bg: #f0fdfa;
+            --card: #ffffff;
+            --text: #134e4a;
+            --text-muted: #5eead4;
+            --border: #99f6e4;
+            --error: #dc2626;
+            --success: #059669;
+            --shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.08), 0 2px 4px -2px rgba(13, 148, 136, 0.06);
+            --radius: 12px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'DM Sans', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 50%, #e0f2fe 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container { max-width: 640px; margin: 0 auto; padding: 2rem; }
+        .container-wide { max-width: 900px; margin: 0 auto; padding: 2rem; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        .logo span { color: var(--accent); }
+        .user-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+        .user-bar a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .user-bar a:hover { text-decoration: underline; }
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .card h1, .card h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        .card h1 span { color: var(--accent); }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.25rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn-secondary {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+        .btn-secondary:hover { background: var(--border); }
+        .msg { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+        .msg.success { background: #d1fae5; color: var(--success); }
+        .msg.error { background: #fee2e2; color: var(--error); }
+        .form-row { margin-bottom: 1rem; }
+        .form-row label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+        .form-row input, .form-row select, .form-row textarea {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        .form-row input:focus, .form-row select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.2);
+        }
+        .form-row .hint { font-size: 0.8rem; color: #64748b; margin-top: 0.25rem; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        tr:hover { background: var(--primary-light); }
+        tr:last-child td { border-bottom: none; }
+        .empty { color: #64748b; font-style: italic; padding: 1.5rem; }
+        .sort-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .sort-bar a, .sort-bar span {
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            text-decoration: none;
+            color: var(--primary-dark);
+            background: var(--primary-light);
+        }
+        .sort-bar a:hover { background: var(--border); }
+        .sort-bar a.active, .sort-bar span.active { background: var(--primary); color: white; }
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+    {% block body %}
+    <div class="{% block container_class %}container{% endblock %}">
+        {% block header %}
+        {% if user is defined %}
+        <div class="header">
+            <a href="/" class="logo">Pet<span>Pulse</span></a>
+            <div class="user-bar">
+                <span>Hello, {{ user }}</span>
+                <a href="/change-password">Change Password</a>
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+        {% endif %}
+        {% endblock %}
+        {% block content %}{% endblock %}
+    </div>
+    {% endblock %}
+</body>
+</html>
